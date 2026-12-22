@@ -1,0 +1,51 @@
+“PG Saathi is a mobile web app for PG owners to track rooms, tenants, rent and electricity bills, and send WhatsApp reminders. I built it with AI assistance. I decided the features and design, set up Firebase and Netlify, and reported what needed fixing.”
+
+Say it in your own words, and only claim what you actually did.
+
+Questions and answers
+
+What problem does it solve?
+A PG owner has to remember who has paid, work out each room’s electricity bill and chase late payments. The app keeps this in one place.
+
+Why a PWA? 
+One codebase that installs on a phone, works offline and can be packaged as an APK.
+
+What did you use? 
+HTML, CSS, JavaScript, a service worker, Firebase Authentication, Cloud Firestore and Netlify.
+
+How does it work offline? 
+The service worker caches the app files, and data is stored in localStorage.
+
+How does login work? 
+Google sign-in through Firebase Authentication. The app never sees the password.
+
+Is the data secure? 
+Firestore rules let a signed-in user read and write only the document under their own user ID.
+
+Is it a problem that the Firebase API key is visible? 
+A Firebase web key identifies the project. Access to data is controlled by login and the Firestore rules.
+
+Does WhatsApp send automatically? 
+No. A wa.me link opens the chat with the message filled in, and the owner presses Send.
+
+What problem did you face? 
+Login failed with “unauthorized domain” because a new upload created a new Netlify site. Adding the new domain in Firebase fixed it.
+
+What are its limits? 
+Conflicting changes from two phones are not merged. WhatsApp links assume Indian numbers (+91). Rounding can make roommates’ shares differ from the room bill by a rupee or so.
+
+What would you improve? 
+Merging changes, payment history, a total of older dues and automated tests.
+
+How much did AI do? 
+“AI wrote most of the code. I directed what to build, set up the services and checked the app, and I can explain how the main parts work.”
+
+
+Three functions to understand
+
+meter(room) is in index.html. It takes the previous and current readings for the selected month. If no previous reading was typed, it uses the last earlier month’s current reading. Bill = units × rate, rounded. If a reading is missing or the current one is lower, the bill is 0.
+
+due(tenant) is in index.html. If the tenant is marked paid, it returns the saved amounts. Otherwise it divides the room’s electricity bill by the number of tenants in that room and adds the rent.
+Example: previous 100, current 160, rate ₹8. That is 60 units, so ₹480. With two tenants, each pays ₹240 plus rent.
+
+sync() is in cloud.js. It reads the cloud copy and compares its version ID with the last one this phone saw. A newer cloud copy is downloaded if the phone has no unsaved changes. If both changed, the owner chooses which to keep. Local changes are uploaded in a transaction, so a newer copy isn’t silently overwritten.
